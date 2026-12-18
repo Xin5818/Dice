@@ -214,6 +214,17 @@ function handleReset() {
 
 rollBtn.addEventListener("click", handleRoll);
 resetBtn.addEventListener("click", handleReset);
+document.addEventListener("keydown", (event) => {
+  if (event.code !== "Space") return;
+  if (
+    event.target.isContentEditable ||
+    event.target.closest("input, textarea, select")
+  ) return;
+
+  event.preventDefault();
+  if (event.repeat) return;
+  handleRoll();
+});
 
 loadState();
 render();
