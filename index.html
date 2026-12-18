@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <nav class="site-nav" aria-label="工具"><a href="index.html" aria-current="page">⚄ 骰子</a><a href="wheel.html">◉ 自定义转盘</a></nav>
     <main class="container">
       <header class="header">
-        <h1>骰子模拟及点数统计</h1>
+        <p class="page-title"><strong>🎲 1. 骰子模拟及点数统计</strong></p>
         <p class="subtitle">投掷单个骰子，观察 1～6 点数的分布情况</p>
       </header>
 
@@ -36,7 +37,7 @@
       </section>
 
       <section class="stats-panel">
-        <h2>点数统计</h2>
+        <p class="section-title"><strong>📊 2. 点数统计</strong></p>
         <div class="table-wrapper">
           <table class="stats-table">
             <thead>
@@ -52,7 +53,7 @@
       </section>
 
       <section class="chart-panel">
-        <h2>出现次数柱状图</h2>
+        <p class="section-title"><strong>📈 3. 出现次数柱状图</strong></p>
         <div class="chart" id="chart" aria-hidden="true">
           <div class="chart-y-axis" id="chartYAxis"></div>
           <div class="chart-body">

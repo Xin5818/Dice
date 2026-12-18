@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>自定义转盘</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="工具"><a href="index.html">⚄ 骰子</a><a href="wheel.html" aria-current="page">◉ 自定义转盘</a></nav>
+    <main class="container">
+      <header class="header"><p class="page-title"><strong>◉ 1. 自定义转盘</strong></p></header>
+      <section class="wheel-panel">
+        <div class="wheel-stage">
+          <span class="wheel-pointer" aria-hidden="true"></span>
+          <canvas id="wheel" width="800" height="800" role="img" aria-label="转盘选项"></canvas>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="spinBtn" aria-label="开始" title="开始">▶</button>
+          <button class="btn btn-secondary" id="editBtn" aria-label="编辑" title="编辑">✎</button>
+          <button class="btn btn-secondary" id="roundBtn" aria-label="重置本轮" title="重置本轮">↺</button>
+        </div>
+        <label class="remove-toggle"><input type="checkbox" id="removeWinner" /> 去掉已抽中项</label>
+        <p id="wheelStatus" role="status"></p>
+      </section>
+      <p id="storageStatus" role="status"></p>
+    </main>
+    <dialog id="editor" aria-labelledby="editorTitle">
+      <form id="editorForm" novalidate>
+        <div class="dialog-top"><p id="editorTitle"><strong>✎ 2. 编辑选项</strong></p><button type="button" class="btn btn-secondary" id="closeEditor" aria-label="关闭" title="关闭">×</button></div>
+        <div class="templates" id="templates" aria-label="模板选择"></div>
+        <div id="optionList"></div>
+        <p id="editorError" role="alert"></p>
+        <div class="actions editor-actions">
+          <button type="button" class="btn btn-secondary" id="addOption" aria-label="添加选项" title="添加选项">＋</button>
+          <button type="button" class="btn btn-secondary" id="restoreDefault" aria-label="恢复默认" title="恢复默认">↺</button>
+          <button type="submit" class="btn btn-primary" aria-label="保存" title="保存">✓</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="resultDialog" aria-labelledby="resultTitle">
+      <p id="resultTitle"><strong>🎉 3. 抽取结果</strong></p>
+      <p id="resultText"></p>
+      <div class="actions">
+        <button class="btn btn-primary" id="againBtn" aria-label="再来一次" title="再来一次">⟳</button>
+        <button class="btn btn-secondary" id="closeResult" aria-label="关闭" title="关闭">×</button>
+      </div>
+    </dialog>
+    <script src="wheel.js"></script>
+  </body>
+</html>
