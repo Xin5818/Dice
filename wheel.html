@@ -9,7 +9,7 @@
   <body>
     <nav class="site-nav" aria-label="工具"><a href="index.html">⚄ 骰子</a><a href="wheel.html" aria-current="page">◉ 自定义转盘</a></nav>
     <main class="container">
-      <header class="header"><p class="page-title"><strong>◉ 1. 自定义转盘</strong></p></header>
+      <header class="header"><p class="page-title"><strong>◉ 自定义转盘</strong></p></header>
       <section class="wheel-panel">
         <div class="wheel-stage">
           <span class="wheel-pointer" aria-hidden="true"></span>
@@ -27,19 +27,35 @@
     </main>
     <dialog id="editor" aria-labelledby="editorTitle">
       <form id="editorForm" novalidate>
-        <div class="dialog-top"><p id="editorTitle"><strong>✎ 2. 编辑选项</strong></p><button type="button" class="btn btn-secondary" id="closeEditor" aria-label="关闭" title="关闭">×</button></div>
+        <div class="dialog-top"><p id="editorTitle"><strong>✎ 编辑选项</strong></p><button type="button" class="btn btn-secondary" id="closeEditor" aria-label="关闭" title="关闭">×</button></div>
         <div class="templates" id="templates" aria-label="模板选择"></div>
         <div id="optionList"></div>
         <p id="editorError" role="alert"></p>
         <div class="actions editor-actions">
+          <button type="button" class="btn btn-secondary" id="saveTheme">保存为主题</button>
           <button type="button" class="btn btn-secondary" id="addOption" aria-label="添加选项" title="添加选项">＋</button>
           <button type="button" class="btn btn-secondary" id="restoreDefault" aria-label="恢复默认" title="恢复默认">↺</button>
           <button type="submit" class="btn btn-primary" aria-label="保存" title="保存">✓</button>
         </div>
       </form>
     </dialog>
+    <dialog id="themeDialog" aria-labelledby="themeTitle">
+      <form id="themeForm">
+        <div class="dialog-top">
+          <strong id="themeTitle">保存为主题</strong>
+          <button type="button" class="btn btn-secondary" id="cancelTheme" aria-label="关闭">×</button>
+        </div>
+        <input id="themeName" aria-label="主题名称" placeholder="主题名称，最多 8 个字" autofocus />
+        <p id="themeError" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" id="deleteTheme">删除</button>
+          <button type="button" class="btn btn-secondary" id="updateTheme">用当前选项覆盖</button>
+          <button class="btn btn-primary" id="confirmTheme">保存</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="resultDialog" aria-labelledby="resultTitle">
-      <p id="resultTitle"><strong>🎉 3. 抽取结果</strong></p>
+      <p id="resultTitle"><strong>🎉 抽取结果</strong></p>
       <p id="resultText"></p>
       <div class="actions">
         <button class="btn btn-primary" id="againBtn" aria-label="再来一次" title="再来一次">⟳</button>

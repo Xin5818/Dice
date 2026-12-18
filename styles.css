@@ -384,7 +384,24 @@ dialog::backdrop { background: #050a12b8; }
 .option-row input[type="text"] { width: 100%; padding: 0.5rem 0.65rem; }
 .option-row input[type="color"] { width: 42px; padding: 4px; cursor: pointer; }
 .option-row .btn { padding: 0; }
-.editor-actions { justify-content: flex-end; }
+.editor-actions { justify-content: flex-end; flex-wrap: wrap; }
+.editor-actions .btn, #themeDialog .btn { padding: 0.6rem 0.75rem; }
+#saveTheme { margin-right: auto; }
+.theme-chip { display: flex; max-width: 100%; }
+.theme-chip .btn:first-child { color: var(--text); border-radius: 8px 0 0 8px; overflow-wrap: anywhere; }
+.theme-chip .btn:last-child { border-radius: 0 8px 8px 0; border-left: none; }
+#themeDialog .actions { flex-wrap: wrap; }
+#themeName {
+  width: 100%;
+  margin: 1rem 0 0.5rem;
+  padding: 0.65rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+#themeError { color: #fda4af; }
 #editorError { color: #fda4af; }
 #resultDialog { text-align: center; }
 #resultText { font-size: clamp(1.5rem, 6vw, 2.5rem); font-weight: 700; overflow-wrap: anywhere; margin: 1.25rem 0; }

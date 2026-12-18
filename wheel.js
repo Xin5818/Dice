@@ -195,23 +195,136 @@ function renderEditor() {
   document.getElementById("addOption").disabled = draft.length >= 12;
 }
 
-Object.entries(TEMPLATES).forEach(([title, names]) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "btn btn-secondary";
-  button.textContent = title;
-  button.addEventListener("click", () => {
-    draft = makeOptions(names);
-    editorError.textContent = "";
-    renderEditor();
+const themeDialog = document.getElementById("themeDialog");
+const themeName = document.getElementById("themeName");
+const themeError = document.getElementById("themeError");
+const deleteTheme = document.getElementById("deleteTheme");
+const updateTheme = document.getElementById("updateTheme");
+let themes = [];
+let selectedTheme = null;
+let themeStorageReady = false;
+
+function loadThemes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("wheelThemes") ?? "[]");
+    if (!Array.isArray(saved) || !saved.every((theme) =>
+      theme && typeof theme.name === "string" && validOptions(theme.options)
+    )) throw new Error();
+    themes = saved;
+    themeStorageReady = true;
+  } catch {
+    themeStorageReady = false;
+    editorError.textContent = "无法读取本地主题，暂时无法管理主题。";
+  }
+  renderThemes();
+}
+
+function storeThemes(next) {
+  try {
+    localStorage.setItem("wheelThemes", JSON.stringify(next));
+  } catch {
+    themeError.textContent = "主题保存失败，请检查浏览器存储空间。";
+    return;
+  }
+  themes = next;
+  renderThemes();
+  themeDialog.close();
+}
+
+function showThemeDialog(theme = null) {
+  if (!themeStorageReady) {
+    editorError.textContent = "无法读取本地主题，请重新打开编辑器。";
+    return;
+  }
+  if (!theme && themes.length >= 20) {
+    alert("最多保存 20 个自定义主题。");
+    return;
+  }
+  if (!theme && !validatedDraft()) return;
+  selectedTheme = theme;
+  document.getElementById("themeTitle").textContent = theme ? "管理主题" : "保存为主题";
+  document.getElementById("confirmTheme").textContent = theme ? "重命名" : "保存";
+  deleteTheme.hidden = updateTheme.hidden = !theme;
+  themeName.value = theme?.name ?? "";
+  themeError.textContent = "";
+  themeDialog.showModal();
+  themeName.select();
+}
+
+function applyTheme(items) {
+  if (JSON.stringify(draft) !== JSON.stringify(options) && !confirm("是否覆盖当前选项？")) return;
+  draft = items.map((item) => ({ ...item }));
+  editorError.textContent = "";
+  renderEditor();
+  applyOptions(draft.map((item) => ({ ...item })));
+}
+
+function renderThemes() {
+  const bar = document.getElementById("templates");
+  bar.replaceChildren();
+  function button(label, action) {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = "btn btn-secondary";
+    element.textContent = label;
+    element.addEventListener("click", action);
+    return element;
+  }
+  Object.entries(TEMPLATES).forEach(([title, names]) => {
+    bar.append(button(title, () => applyTheme(makeOptions(names))));
   });
-  document.getElementById("templates").append(button);
+  themes.forEach((theme) => {
+    const chip = document.createElement("span");
+    chip.className = "theme-chip";
+    const manage = button("⋯", () => showThemeDialog(theme));
+    manage.title = "管理主题";
+    manage.setAttribute("aria-label", "管理主题 " + theme.name);
+    chip.append(button("★ " + theme.name, () => applyTheme(theme.options)), manage);
+    bar.append(chip);
+  });
+}
+
+document.getElementById("saveTheme").addEventListener("click", () => showThemeDialog());
+document.getElementById("cancelTheme").addEventListener("click", () => themeDialog.close());
+document.getElementById("themeForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = themeName.value.trim();
+  if (!name || Array.from(name).length > 8) {
+    themeError.textContent = "主题名称必填，且不能超过 8 个字。";
+    return;
+  }
+  if (Object.hasOwn(TEMPLATES, name) || themes.some((theme) => theme !== selectedTheme && theme.name === name)) {
+    themeError.textContent = "该主题名称已存在。";
+    return;
+  }
+  if (selectedTheme) {
+    storeThemes(themes.map((theme) => theme === selectedTheme ? { ...theme, name } : theme));
+  } else {
+    const items = validatedDraft();
+    if (items) storeThemes([...themes, { id: Date.now().toString(), name, options: items }]);
+  }
+});
+deleteTheme.addEventListener("click", () => {
+  if (confirm("确定删除主题「" + selectedTheme.name + "」吗？")) {
+    storeThemes(themes.filter((theme) => theme !== selectedTheme));
+  }
+});
+updateTheme.addEventListener("click", () => {
+  const items = validatedDraft();
+  if (!items) {
+    themeDialog.close();
+    return;
+  }
+  if (confirm("用当前选项覆盖主题「" + selectedTheme.name + "」吗？")) {
+    storeThemes(themes.map((theme) => theme === selectedTheme ? { ...theme, options: items } : theme));
+  }
 });
 
 spinBtn.addEventListener("click", spin);
 editBtn.addEventListener("click", () => {
   draft = options.map((item) => ({ ...item }));
   editorError.textContent = "";
+  loadThemes();
   renderEditor();
   editor.showModal();
 });
@@ -227,8 +340,8 @@ document.getElementById("restoreDefault").addEventListener("click", () => {
   editorError.textContent = "";
   renderEditor();
 });
-document.getElementById("editorForm").addEventListener("submit", (event) => {
-  event.preventDefault();
+function validatedDraft() {
+  editorError.textContent = "";
   const cleaned = draft.map((item) => ({ ...item, name: item.name.trim() }));
   const invalid = cleaned.findIndex((item) => !item.name || Array.from(item.name).length > 10);
   if (invalid !== -1) {
@@ -240,10 +353,21 @@ document.getElementById("editorForm").addEventListener("submit", (event) => {
     editorError.textContent = "请设置 2～12 个选项，并选择有效颜色。";
     return;
   }
+  return cleaned;
+}
+
+function applyOptions(cleaned) {
   options = cleaned;
   removed = [];
   saveConfig();
   refreshRound();
+}
+
+document.getElementById("editorForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const cleaned = validatedDraft();
+  if (!cleaned) return;
+  applyOptions(cleaned);
   editor.close();
 });
 roundBtn.addEventListener("click", () => {
