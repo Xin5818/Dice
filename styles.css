@@ -386,7 +386,7 @@ dialog::backdrop { background: #050a12b8; }
 .option-row .btn { padding: 0; }
 .editor-actions { justify-content: flex-end; flex-wrap: wrap; }
 .editor-actions .btn, #themeDialog .btn { padding: 0.6rem 0.75rem; }
-#saveTheme { margin-right: auto; }
+#templates { display: contents; }
 .theme-chip { display: flex; max-width: 100%; }
 .theme-chip .btn:first-child { color: var(--text); border-radius: 8px 0 0 8px; overflow-wrap: anywhere; }
 .theme-chip .btn:last-child { border-radius: 0 8px 8px 0; border-left: none; }

@@ -62,10 +62,16 @@ function activeOptions() {
 
 function drawWheel() {
   const items = activeOptions();
+  paintWheel(items, rotation);
+  wheel.setAttribute("aria-label", `转盘：${items.map((item) => item.name).join("、") || "本轮已结束"}`);
+  updateControls();
+}
+
+function paintWheel(items, degrees) {
   ctx.clearRect(0, 0, 800, 800);
   const arc = Math.PI * 2 / items.length;
   items.forEach((item, index) => {
-    const start = -Math.PI / 2 + index * arc;
+    const start = degrees * Math.PI / 180 - Math.PI / 2 + index * arc;
     ctx.beginPath();
     ctx.moveTo(400, 400);
     ctx.arc(400, 400, 390, start, start + arc);
@@ -77,7 +83,8 @@ function drawWheel() {
     ctx.stroke();
     ctx.save();
     ctx.translate(400, 400);
-    ctx.rotate(start + arc / 2);
+    const center = start + arc / 2;
+    ctx.rotate(center);
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, 375, -arc / 2, arc / 2);
@@ -91,17 +98,19 @@ function drawWheel() {
       size -= 1;
     } while (size > 16);
     ctx.fillStyle = "#172033";
-    ctx.textAlign = "center";
+    // Keep the outer end clear of the pointer, even on narrow screens.
+    ctx.translate(320, 0);
+    const onLeft = Math.cos(center) < -1e-10;
+    if (onLeft) ctx.rotate(Math.PI);
+    ctx.textAlign = onLeft ? "left" : "right";
     ctx.textBaseline = "middle";
-    ctx.fillText(item.name, 250, 0, maxWidth);
+    ctx.fillText(item.name, 0, 0, maxWidth);
     ctx.restore();
   });
   ctx.beginPath();
   ctx.arc(400, 400, 30, 0, Math.PI * 2);
   ctx.fillStyle = "#e8edf4";
   ctx.fill();
-  wheel.setAttribute("aria-label", `转盘：${items.map((item) => item.name).join("、") || "本轮已结束"}`);
-  updateControls();
 }
 
 function updateControls() {
@@ -116,8 +125,6 @@ function updateControls() {
 
 function resetRotation() {
   rotation = 0;
-  wheel.style.transition = "none";
-  wheel.style.transform = "rotate(0deg)";
 }
 
 function spin() {
@@ -131,16 +138,18 @@ function spin() {
   // Canvas starts at the top; align the chosen sector's center with the pointer.
   const target = (360 - (winnerIndex + 0.5) * sector) % 360;
   const current = ((rotation % 360) + 360) % 360;
-  rotation += 360 * 6 + (target - current + 360) % 360;
+  const travel = 360 * 6 + (target - current + 360) % 360;
   const duration = 3000 + Math.floor(Math.random() * 2001);
-  let finished = false;
-  let fallback;
-  function finish(event) {
-    if (event && (event.target !== wheel || event.propertyName !== "transform")) return;
-    if (finished) return;
-    finished = true;
-    clearTimeout(fallback);
-    wheel.removeEventListener("transitionend", finish);
+  const started = performance.now();
+  function animate(now) {
+    const progress = Math.max(0, (now - started) / duration);
+    if (progress < 1) {
+      paintWheel(items, current + travel * (1 - (1 - progress) ** 4));
+      requestAnimationFrame(animate);
+      return;
+    }
+    rotation = target;
+    paintWheel(items, rotation);
     spinning = false;
     document.getElementById("resultText").textContent = winner.name;
     // Keep the winning wheel visible until the result is dismissed.
@@ -149,11 +158,7 @@ function spin() {
     updateControls();
     resultDialog.showModal();
   }
-  wheel.addEventListener("transitionend", finish);
-  wheel.getBoundingClientRect();
-  wheel.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.75, 0.15, 1)`;
-  wheel.style.transform = `rotate(${rotation}deg)`;
-  fallback = setTimeout(() => finish(), duration + 150);
+  requestAnimationFrame(animate);
 }
 
 function refreshRound() {

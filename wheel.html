@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>自定义转盘</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=theme-add" />
   </head>
   <body>
     <nav class="site-nav" aria-label="工具"><a href="index.html">⚄ 骰子</a><a href="wheel.html" aria-current="page">◉ 自定义转盘</a></nav>
@@ -28,11 +28,13 @@
     <dialog id="editor" aria-labelledby="editorTitle">
       <form id="editorForm" novalidate>
         <div class="dialog-top"><p id="editorTitle"><strong>✎ 编辑选项</strong></p><button type="button" class="btn btn-secondary" id="closeEditor" aria-label="关闭" title="关闭">×</button></div>
-        <div class="templates" id="templates" aria-label="模板选择"></div>
+        <div class="templates" aria-label="模板选择">
+          <div id="templates"></div>
+          <button type="button" class="btn btn-primary" id="saveTheme" aria-label="保存为主题" title="保存为主题">＋</button>
+        </div>
         <div id="optionList"></div>
         <p id="editorError" role="alert"></p>
         <div class="actions editor-actions">
-          <button type="button" class="btn btn-secondary" id="saveTheme">保存为主题</button>
           <button type="button" class="btn btn-secondary" id="addOption" aria-label="添加选项" title="添加选项">＋</button>
           <button type="button" class="btn btn-secondary" id="restoreDefault" aria-label="恢复默认" title="恢复默认">↺</button>
           <button type="submit" class="btn btn-primary" aria-label="保存" title="保存">✓</button>
@@ -62,6 +64,6 @@
         <button class="btn btn-secondary" id="closeResult" aria-label="关闭" title="关闭">×</button>
       </div>
     </dialog>
-    <script src="wheel.js"></script>
+    <script src="wheel.js?v=radial-labels"></script>
   </body>
 </html>
